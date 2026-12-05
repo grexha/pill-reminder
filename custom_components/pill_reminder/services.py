@@ -25,6 +25,7 @@ from .const import (
     ATTR_INTAKE_ID,
     ATTR_MEASURED_AT,
     ATTR_METRIC,
+    ATTR_SCHEDULED,
     ATTR_START,
     ATTR_STATUS,
     ATTR_TAKEN_AT,
@@ -61,7 +62,9 @@ ATTR_MINUTES = "minutes"
 
 MEDICATION_SCHEMA = vol.Schema({vol.Required(ATTR_ENTITY_ID): cv.entity_id})
 
-MARK_TAKEN_SCHEMA = MEDICATION_SCHEMA.extend({vol.Optional(ATTR_TAKEN_AT): cv.datetime})
+MARK_TAKEN_SCHEMA = MEDICATION_SCHEMA.extend(
+    {vol.Optional(ATTR_TAKEN_AT): cv.datetime, vol.Optional(ATTR_SCHEDULED): cv.datetime}
+)
 SNOOZE_SCHEMA = MEDICATION_SCHEMA.extend(
     {vol.Optional(ATTR_MINUTES): vol.All(vol.Coerce(int), vol.Range(min=1, max=720))}
 )
@@ -461,6 +464,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
             return
         manager, med_id = _resolve_medication(hass, call.data[ATTR_ENTITY_ID])
+        if (scheduled := call.data.get(ATTR_SCHEDULED)) is not None:
+            # A specific dose, e.g. a missed one: the intake may be late.
+            await manager.async_correct(
+                med_id,
+                scheduled,
+                source=SOURCE_SERVICE,
+                user_id=call.context.user_id,
+                taken_at=call.data.get(ATTR_TAKEN_AT),
+            )
+            return
         await manager.async_take(
             med_id,
             source=SOURCE_SERVICE,

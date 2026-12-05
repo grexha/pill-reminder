@@ -16,6 +16,7 @@ from .const import (
     ACTION_SEPARATOR,
     ACTION_SNOOZE,
     ACTION_TAKEN,
+    ACTION_TAKEN_LATE,
     DOMAIN,
     MEASUREMENT_CHANNEL,
     NOTIFICATION_CHANNEL,
@@ -45,6 +46,7 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "missed_title": "❌ {medication} verpasst",
         "missed_message": "{person} hat {medication} (geplant {time}) nicht eingenommen.",
+        "taken_late": "Doch genommen",
         "limit_title": "⚠️ {medication}: Grenze erreicht",
         "limit_month": (
             "{person} hat {medication} in diesem Monat an {days} Tagen genommen "
@@ -64,6 +66,7 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "missed_title": "❌ {medication} missed",
         "missed_message": "{person} did not take {medication} (scheduled {time}).",
+        "taken_late": "Taken after all",
         "limit_title": "⚠️ {medication}: limit reached",
         "limit_month": (
             "{person} took {medication} on {days} days this month (limit: {limit} days)."
@@ -81,7 +84,7 @@ def action_id(action: str, dose_id: str) -> str:
 def parse_action(value: str) -> tuple[str, str] | None:
     """Split an action identifier into (action, dose_id)."""
     action, sep, dose_id = value.partition(ACTION_SEPARATOR)
-    if not sep or action not in (ACTION_TAKEN, ACTION_SNOOZE) or not dose_id:
+    if not sep or action not in (ACTION_TAKEN, ACTION_SNOOZE, ACTION_TAKEN_LATE) or not dose_id:
         return None
     return action, dose_id
 
@@ -221,12 +224,27 @@ class Notifier:
     async def async_send_missed(
         self, services: list[str], record: DoseRecord, med: Medication
     ) -> None:
-        """Inform about a missed dose."""
+        """Inform about a missed dose; "Taken after all" logs it at the scheduled time."""
         await self._async_notify(
             services,
             self._format("missed_title", record, med),
             self._format("missed_message", record, med),
-            {"tag": f"{self.tag(record)}_missed", "group": DOMAIN},
+            {
+                "tag": f"{self.tag(record)}_missed",
+                "group": DOMAIN,
+                "actions": [
+                    {
+                        "action": action_id(ACTION_TAKEN_LATE, record.id),
+                        "title": self._texts()["taken_late"],
+                    }
+                ],
+            },
+        )
+
+    async def async_clear_missed(self, services: list[str], record: DoseRecord) -> None:
+        """Remove the missed-dose message once the dose was corrected."""
+        await self._async_notify(
+            services, "", "clear_notification", {"tag": f"{self.tag(record)}_missed"}
         )
 
     async def async_clear(

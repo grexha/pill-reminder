@@ -20,7 +20,7 @@ hide:
 
     ---
 
-    Several intake times and weekdays per medication. Phone notifications with **Taken** and **Later**, repeats, escalation to another person, a log of every dose and the adherence over 7 and 30 days.
+    Several intake times and weekdays per medication. Phone notifications with **Taken** and **Later**, repeats, escalation to another person, a log of every dose, the adherence over 7 and 30 days, and correcting missed doses afterwards.
 
     [:octicons-arrow-right-24: Adding medications](user-guide.md#4-adding-medications)
 

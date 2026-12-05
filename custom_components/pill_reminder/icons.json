@@ -65,6 +65,9 @@
       },
       "add_on_demand": {
         "default": "mdi:plus-circle"
+      },
+      "correct_dose": {
+        "default": "mdi:calendar-check"
       }
     },
     "calendar": {
@@ -376,6 +379,11 @@
       },
       "blood_pressure_reminder_time": {
         "default": "mdi:clock-outline"
+      }
+    },
+    "select": {
+      "missed_dose": {
+        "default": "mdi:calendar-alert"
       }
     }
   },

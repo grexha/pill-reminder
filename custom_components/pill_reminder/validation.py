@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from datetime import time
+from datetime import datetime, time
 import itertools
 import re
 from typing import Any
+
+from homeassistant.util import dt as dt_util
 
 from .const import (
     ALL_WEEKDAYS,
@@ -102,6 +104,15 @@ def format_weekdays(weekdays: list[int], language: str) -> str:
         else:
             parts.extend(names[d] for d in run)
     return ", ".join(parts)
+
+
+def format_dose_time(when: datetime, language: str) -> str:
+    """Local weekday, date and time of a dose, e.g. 'Mi 03.12. 07:00' / 'Wed 12/03 07:00'."""
+    lang = language if language in _WEEKDAY_NAMES else "en"
+    local = dt_util.as_local(when)
+    day = _WEEKDAY_NAMES[lang][local.weekday()]
+    date = local.strftime("%d.%m." if lang == "de" else "%m/%d")
+    return f"{day} {date} {local.strftime('%H:%M')}"
 
 
 def parse_times(value: str | list[str]) -> list[str]:

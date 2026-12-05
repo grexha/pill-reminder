@@ -30,6 +30,7 @@ Home Assistant integration that reminds people to take their medication and to e
 - **Repeat + escalation** (configurable): interval, maximum number of reminders, notify another person after N reminders, message when a dose was missed.
 - **Manage medication in the dashboard**: add, change times/weekdays/dosage/confirmation window, pause, delete – no admin rights needed.
 - **Taken button** per medication: confirms the current dose (also up to X minutes early). Plus **Later** and **Skip** (skipped on purpose, not counted as missed).
+- **Correct missed doses** when the medication was taken but not confirmed: **Taken after all** in the missed message, a choice of missed doses in the **Manage** tab, or the `mark_taken` action with `scheduled`.
 - **Pause** per medication (e.g. hospital stay, holiday) – logged as "paused".
 - **Tracking**: every dose is stored with scheduled time, actual time, number of reminders, escalation and source (button / notification / service). Restarts lose nothing: doses that passed while Home Assistant was down are logged as missed, running reminders continue.
 - **Evaluation**: adherence over 7/30 days (long-term statistics), streak, daily counters, last/next dose, calendar (✅ taken / ❌ missed with delay and details), logbook, `get_history` and `export_history` (CSV) actions.
@@ -97,7 +98,7 @@ Examples for a person "Anna" with the medication "Ramipril" (Home Assistant lang
 | `sensor.anna_adherence_7_days`, `_30_days`, `sensor.anna_streak` | Summary per person |
 | `calendar.anna_medication` | All doses as calendar events (dosage, time taken, delay, reminders, source) |
 
-Settings per medication (used by the **Manage medication** tab): `text.ramipril_name`, `text.ramipril_intake_times`, `text.ramipril_weekdays`, `text.ramipril_dosage`, `number.ramipril_confirm_early_minutes_before`, `number.ramipril_missed_after_minutes`, `button.ramipril_delete_medication`. Per person: `text.anna_new_medication_name` / `_times` / `_dosage` and `button.anna_add_medication`.
+Settings per medication (used by the **Manage medication** tab): `text.ramipril_name`, `text.ramipril_intake_times`, `text.ramipril_weekdays`, `text.ramipril_dosage`, `number.ramipril_confirm_early_minutes_before`, `number.ramipril_missed_after_minutes`, `button.ramipril_delete_medication`, `select.ramipril_missed_dose` + `button.ramipril_log_missed_dose` (correct a missed dose). Per person: `text.anna_new_medication_name` / `_times` / `_dosage` and `button.anna_add_medication`.
 
 On-demand medication "Sumatriptan":
 
@@ -146,7 +147,7 @@ Medication entities carry the attributes `person` and `medication`; the **Taken*
 
 | Action | Purpose |
 |---|---|
-| `pill_reminder.mark_taken` | Confirm a dose; with `taken_at` also afterwards (corrects "missed") |
+| `pill_reminder.mark_taken` | Confirm a dose; with `taken_at` also afterwards (corrects "missed"); with `scheduled` a specific dose, also when taken outside its window |
 | `pill_reminder.snooze` | Postpone the reminder (`minutes` optional) |
 | `pill_reminder.skip` | Skip the dose |
 | `pill_reminder.get_history` | History as response data (filter: person, medication, period, status) |

@@ -5,11 +5,12 @@ from __future__ import annotations
 from homeassistant.components.button import ButtonEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import PillReminderConfigEntry
-from .const import SOURCE_BUTTON, SOURCE_DASHBOARD
+from .const import DOMAIN, SOURCE_BUTTON, SOURCE_DASHBOARD
 from .entity import MeasurementEntity, MedicationEntity, OnDemandEntity, PersonEntity
 
 PARALLEL_UPDATES = 0
@@ -29,6 +30,7 @@ async def async_setup_entry(
                 TakenButton(manager, med, "taken"),
                 SnoozeButton(manager, med, "snooze"),
                 SkipButton(manager, med, "skip"),
+                CorrectDoseButton(manager, med, "correct_dose"),
                 DeleteMedicationButton(manager, med, "delete_medication"),
             ],
             config_subentry_id=med.id,
@@ -83,6 +85,27 @@ class SkipButton(MedicationEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Skip the dose."""
         await self.manager.async_skip(self.med.id, source=SOURCE_BUTTON, user_id=self._user_id)
+
+
+class CorrectDoseButton(MedicationEntity, ButtonEntity):
+    """Mark the missed dose chosen in the dashboard as taken, at its scheduled time."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    async def async_press(self) -> None:
+        """Correct the chosen (default: the most recent) missed dose."""
+        missed = self.manager.missed_doses(self.med.id, dt_util.utcnow())
+        chosen = self.manager.correction.get(self.med.id)
+        record = next((r for r in missed if r.id == chosen), missed[0] if missed else None)
+        if record is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="no_missed_dose",
+                translation_placeholders={"medication": self.med.name},
+            )
+        await self.manager.async_correct(
+            self.med.id, record.scheduled, source=SOURCE_DASHBOARD, user_id=self._user_id
+        )
 
 
 class DeleteMedicationButton(MedicationEntity, ButtonEntity):

@@ -60,7 +60,7 @@ async def test_dashboard_entity_ids_exist(
     content = (DASHBOARDS / dashboard).read_text(encoding="utf-8")
     referenced = set(
         re.findall(
-            r"\b((?:sensor|binary_sensor|button|switch|calendar|text|number|time)\.(?:anna|ramipril|sumatriptan)_[a-z0-9_]+)",
+            r"\b((?:sensor|binary_sensor|button|switch|calendar|text|number|time|select)\.(?:anna|ramipril|sumatriptan)_[a-z0-9_]+)",
             content,
         )
     )

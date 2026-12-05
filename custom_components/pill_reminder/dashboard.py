@@ -72,6 +72,13 @@ TEXTS: dict[str, dict[str, str]] = {
         "f_reminder": "Erinnerung",
         "f_time": "Uhrzeit",
         "f_height": "Größe",
+        "correction": "Verpasste Dosis nachtragen",
+        "f_missed": "Verpasste Dosis",
+        "f_correct": "Als eingenommen nachtragen",
+        "correct": "Nachtragen",
+        "confirm_correct": (
+            "Die gewählte Dosis von {name} als eingenommen nachtragen (zur geplanten Zeit)?"
+        ),
         "f_systolic": "Systolisch",
         "f_diastolic": "Diastolisch",
         "f_pulse": "Puls",
@@ -212,6 +219,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "f_reminder": "Reminder",
         "f_time": "Time",
         "f_height": "Height",
+        "correction": "Correct a missed dose",
+        "f_missed": "Missed dose",
+        "f_correct": "Mark as taken",
+        "correct": "Correct",
+        "confirm_correct": "Mark the chosen dose of {name} as taken (at its scheduled time)?",
         "f_systolic": "Systolic",
         "f_diastolic": "Diastolic",
         "f_pulse": "Pulse",
@@ -617,6 +629,22 @@ def _manage_sections(
             _row(ids.get("number", f"{med.id}_cfg_late_minutes"), texts["f_late"]),
             _row(ids.get("switch", f"{med.id}_reminders"), texts["f_remind"]),
         ]
+        # Correct a missed dose: choose it, then mark it as taken (scheduled time)
+        missed = ids.get("select", f"{med.id}_missed_dose")
+        correct = ids.get("button", f"{med.id}_correct_dose")
+        if missed and correct:
+            rows += [
+                {"type": "section", "label": texts["correction"]},
+                _row(missed, texts["f_missed"]),
+                _form_button(
+                    correct,
+                    texts["f_correct"],
+                    "mdi:calendar-check",
+                    texts["correct"],
+                    texts["confirm_correct"].format(name=med.name),
+                ),
+                {"type": "section"},
+            ]
         if delete := ids.get("button", f"{med.id}_delete_medication"):
             rows.append(
                 _form_button(

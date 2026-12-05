@@ -25,6 +25,7 @@ from .body import BodyTracker
 from .const import (
     ACTION_SNOOZE,
     ACTION_TAKEN,
+    ACTION_TAKEN_LATE,
     ALL_WEEKDAYS,
     ATTR_DOSE_ID,
     ATTR_MEDICATION,
@@ -139,6 +140,8 @@ class ReminderManager:
         self.person_device_id: str | None = None
         # Input fields "new medication" in the dashboard (not persisted)
         self.draft: dict[str, str] = {CONF_NAME: "", CONF_TIMES: "08:00", CONF_DOSAGE: ""}
+        # Missed dose chosen in the dashboard for a correction, per medication
+        self.correction: dict[str, str] = {}
 
         self._slot_timers: dict[str, CALLBACK_TYPE] = {}
         self._dose_timers: dict[str, dict[str, CALLBACK_TYPE]] = {}
@@ -494,6 +497,70 @@ class ReminderManager:
         )
         return record
 
+    async def async_correct(
+        self,
+        med_id: str,
+        scheduled: datetime,
+        *,
+        source: str,
+        user_id: str | None = None,
+        taken_at: datetime | None = None,
+    ) -> DoseRecord:
+        """Mark one specific dose as taken afterwards, e.g. a missed one.
+
+        Unlike `async_take`, the dose is chosen by its scheduled time, so the
+        intake may lie outside the confirmation window. Without `taken_at` the
+        scheduled time is used.
+        """
+        med = self._get_med(med_id)
+        now = dt_util.utcnow()
+        if scheduled.tzinfo is None:
+            scheduled = scheduled.replace(tzinfo=dt_util.get_default_time_zone())
+        scheduled = dt_util.as_utc(scheduled)
+        if scheduled not in med.slots_on(dt_util.as_local(scheduled).date()) or (
+            med.created_at and scheduled < med.created_at
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="no_such_dose",
+                translation_placeholders={
+                    "medication": med.name,
+                    "time": dt_util.as_local(scheduled).strftime("%Y-%m-%d %H:%M"),
+                },
+            )
+        if scheduled - med.early > now:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="dose_in_future"
+            )
+        if taken_at is not None and taken_at.tzinfo is None:
+            taken_at = taken_at.replace(tzinfo=dt_util.get_default_time_zone())
+        when = dt_util.as_utc(taken_at) if taken_at else scheduled
+        if when > now:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="taken_in_future"
+            )
+        record = self.history.get(dose_id_for(med_id, scheduled)) or self._new_record(
+            med, scheduled
+        )
+        was_missed = record.status == DoseStatus.MISSED
+        await self._async_resolve(record, DoseStatus.TAKEN, source=source, user_id=user_id, at=when)
+        if was_missed:
+            targets = list(self.notify_services)
+            targets += [s for s in self.escalation_services if s not in targets]
+            await self.notifier.async_clear_missed(targets, record)
+        self.correction.pop(med_id, None)
+        return record
+
+    def missed_doses(self, med_id: str, now: datetime, days: int = 30) -> list[DoseRecord]:
+        """Missed doses of the last `days` days, newest first (for corrections)."""
+        records = self.history.records(
+            start=now - timedelta(days=days),
+            end=now,
+            medication_id=med_id,
+            statuses={DoseStatus.MISSED},
+        )
+        return sorted(records, key=lambda r: r.scheduled, reverse=True)
+
     async def async_skip(
         self, med_id: str, *, source: str, user_id: str | None = None
     ) -> DoseRecord:
@@ -731,6 +798,15 @@ class ReminderManager:
             self.hass.async_create_task(
                 self._async_resolve(
                     record, DoseStatus.TAKEN, source=SOURCE_NOTIFICATION, user_id=user_id
+                )
+            )
+        elif action == ACTION_TAKEN_LATE and record.status == DoseStatus.MISSED:
+            self.hass.async_create_task(
+                self.async_correct(
+                    record.medication_id,
+                    record.scheduled,
+                    source=SOURCE_NOTIFICATION,
+                    user_id=user_id,
                 )
             )
         elif action == ACTION_SNOOZE and record.is_open:

@@ -278,6 +278,9 @@
       },
       "add_on_demand": {
         "name": "Add on-demand medication"
+      },
+      "correct_dose": {
+        "name": "Log missed dose"
       }
     },
     "calendar": {
@@ -608,6 +611,11 @@
       "blood_pressure_reminder_time": {
         "name": "Reminder time"
       }
+    },
+    "select": {
+      "missed_dose": {
+        "name": "Missed dose"
+      }
     }
   },
   "exceptions": {
@@ -685,6 +693,15 @@
     },
     "invalid_limit": {
       "message": "Enter a whole number for the limit (0 = no limit)."
+    },
+    "no_missed_dose": {
+      "message": "{medication} has no missed dose in the last 30 days."
+    },
+    "no_such_dose": {
+      "message": "{medication} has no dose scheduled at {time}."
+    },
+    "dose_in_future": {
+      "message": "This dose lies in the future."
     }
   },
   "services": {
@@ -699,6 +716,10 @@
         "taken_at": {
           "name": "Taken at",
           "description": "Optional: when it was taken (to log it afterwards)."
+        },
+        "scheduled": {
+          "name": "Scheduled dose",
+          "description": "Optional: the scheduled time of the dose to correct, e.g. a missed one. The intake (taken at) may then also lie outside the confirmation window; without it the scheduled time is used."
         }
       }
     },

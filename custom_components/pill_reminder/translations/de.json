@@ -278,6 +278,9 @@
       },
       "add_on_demand": {
         "name": "Bedarfsmedikament hinzufügen"
+      },
+      "correct_dose": {
+        "name": "Verpasste Dosis nachtragen"
       }
     },
     "calendar": {
@@ -608,6 +611,11 @@
       "blood_pressure_reminder_time": {
         "name": "Erinnerungszeit"
       }
+    },
+    "select": {
+      "missed_dose": {
+        "name": "Verpasste Dosis"
+      }
     }
   },
   "exceptions": {
@@ -685,6 +693,15 @@
     },
     "invalid_limit": {
       "message": "Bitte eine ganze Zahl als Grenze eingeben (0 = keine Grenze)."
+    },
+    "no_missed_dose": {
+      "message": "Für {medication} gibt es in den letzten 30 Tagen keine verpasste Dosis."
+    },
+    "no_such_dose": {
+      "message": "{medication} hat um {time} keine geplante Dosis."
+    },
+    "dose_in_future": {
+      "message": "Diese Dosis liegt in der Zukunft."
     }
   },
   "services": {
@@ -699,6 +716,10 @@
         "taken_at": {
           "name": "Eingenommen um",
           "description": "Optional: Zeitpunkt der Einnahme (zum Nachtragen)."
+        },
+        "scheduled": {
+          "name": "Geplante Dosis",
+          "description": "Optional: die geplante Zeit der Dosis, die korrigiert werden soll, z. B. einer verpassten. Die Einnahmezeit darf dann auch außerhalb des Bestätigungsfensters liegen; ohne Angabe gilt die geplante Zeit."
         }
       }
     },

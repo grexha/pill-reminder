@@ -2,6 +2,18 @@
 
 All releases of Health Tracker (formerly Pill Reminder). Each release is also on [GitHub](https://github.com/grexha/pill-reminder/releases).
 
+## v1.1.0 – Correct missed doses
+
+*Released 2026-12-05* · [GitHub release](https://github.com/grexha/pill-reminder/releases/tag/v1.1.0)
+
+Taken the medication but forgot to confirm it? A missed dose can now be turned into **taken** in three ways – see [Correcting a dose afterwards](user-guide.md#correcting-a-dose-afterwards).
+
+- **"Taken after all" in the missed message:** the phone notification about a missed dose has this button. One tap logs the dose at its scheduled time and removes the message.
+- **Dashboard, tab Manage:** per medication, choose one of the missed doses of the last 30 days (newest first) and **Mark as taken**. New entities: `select.<medication>_missed_dose` and `button.<medication>_log_missed_dose`.
+- **Action `pill_reminder.mark_taken` with `scheduled`:** corrects exactly this dose, also when it was taken outside its confirmation window. `taken_at` is the real time; without it the scheduled time is used.
+
+Corrected doses count as taken in the adherence, the streak and the calendar. Nothing changes for existing setups.
+
 ## v1.0.1 – New home on GitHub
 
 *Released 2026-11-22* · [GitHub release](https://github.com/grexha/pill-reminder/releases/tag/v1.0.1)

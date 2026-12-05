@@ -9,6 +9,10 @@ mark_taken:
       required: false
       selector:
         datetime:
+    scheduled:
+      required: false
+      selector:
+        datetime:
 
 log_intake:
   fields:

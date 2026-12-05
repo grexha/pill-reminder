@@ -172,7 +172,15 @@ If the person presses **Taken** at any point, the notification disappears from a
 
 ### Correcting a dose afterwards
 
-If someone took the medication but forgot to confirm it, use the action `pill_reminder.mark_taken` with `taken_at`. This turns a `missed` dose into `taken` with the real time. `taken_at` must lie within the window of that dose and must not be in the future.
+If someone took the medication but forgot to confirm it, there are three ways to turn a `missed` dose into `taken`:
+
+- **"Taken after all" in the missed message.** The phone notification "❌ Ramipril missed" has this button. One tap logs the dose as taken at its scheduled time, and the message disappears.
+- **In the dashboard** (tab **Manage**, section **Correct a missed dose** of the medication): choose the dose under **Missed dose** (the missed doses of the last 30 days, newest first), then **Mark as taken**. The dose is logged at its scheduled time.
+- **With the action** `pill_reminder.mark_taken`:
+    - with `taken_at` only: the dose whose window contains `taken_at` (for example a few minutes late);
+    - with `scheduled`: exactly this dose, also when it was taken much later than its window. `taken_at` is then the real time; without it the scheduled time is used.
+
+A corrected dose counts as taken in the adherence, the streak and the calendar. Doses in the future cannot be corrected.
 
 ### Pausing
 
@@ -248,6 +256,7 @@ A reminder looks like this (Home Assistant language English):
 - The texts follow the Home Assistant system language (English or German; other languages fall back to English).
 - All reminders of one dose share a tag, so a repeat replaces the previous notification instead of piling up.
 - **Taken** and **Later** work directly from the lock screen; Home Assistant does not need to be open.
+- The message about a missed dose has the button **Taken after all**: it logs the dose as taken at its scheduled time (see [Correcting a dose afterwards](#correcting-a-dose-afterwards)).
 - **Android:** medication reminders use the channel **Pill Reminder** with high importance; measurement reminders use **Pill Reminder measurements**. In Android settings you can give this channel its own sound or let it bypass Do Not Disturb.
 - **iOS:** with **Time-sensitive notification** turned on, reminders break through Focus modes. The app needs the "Time Sensitive Notifications" permission.
 
@@ -291,6 +300,7 @@ Charts and gauges appear after the first resolved dose; before that the dashboar
 
 - Change name, intake times, weekdays, dosage and both time windows of each medication. Changes take effect immediately.
 - **Delete** removes a medication after a confirmation.
+- **Correct a missed dose:** per medication, choose a missed dose of the last 30 days and mark it as taken at its scheduled time.
 - **New medication** with name, times and dosage, then **Add**.
 - **Manage on-demand medication:** name, dosage and both limits, **Delete**, and **New on-demand medication**.
 - **Measurements:** the height and, per measurement, reminder on/off, time and weekdays.
@@ -336,6 +346,8 @@ Settings (configuration entities, used by the **Manage** tab):
 | `number.ramipril_confirm_early_minutes_before` | Can be confirmed early. |
 | `number.ramipril_missed_after_minutes` | Counts as missed after. |
 | `button.ramipril_delete_medication` | Delete the medication. |
+| `select.ramipril_missed_dose` | Missed doses of the last 30 days, newest first, to correct one. |
+| `button.ramipril_log_missed_dose` | Mark the chosen missed dose as taken (at its scheduled time). |
 
 ### Per on-demand medication
 
@@ -432,13 +444,21 @@ All actions are available in **Developer tools → Actions** and in automations.
 
 ### `pill_reminder.mark_taken`
 
-Confirm a dose. With `taken_at`, also afterwards (corrects "missed").
+Confirm a dose. With `taken_at`, also afterwards (corrects "missed"). With `scheduled`, a specific dose is corrected, also when it was taken outside its window.
 
 ```yaml
 action: pill_reminder.mark_taken
 data:
   entity_id: button.ramipril_taken
   taken_at: "2026-11-04 08:20:00"   # optional
+```
+
+```yaml
+action: pill_reminder.mark_taken
+data:
+  entity_id: button.ramipril_taken
+  scheduled: "2026-11-04 08:00:00"  # the dose to correct
+  taken_at: "2026-11-04 11:30:00"   # optional, default: the scheduled time
 ```
 
 ### `pill_reminder.snooze`
@@ -754,7 +774,7 @@ Yes. Add the medication twice, for example "Vitamin D (weekdays)" with `Mon-Fri`
 Yes. Choose the same phone for both people. Every notification names the person.
 
 **Can I take a medication in the evening that is scheduled in the morning?**
-Only within the window. Set **Counts as missed after** larger, or use `mark_taken` with `taken_at` afterwards.
+Only within the window. Set **Counts as missed after** larger, or correct it afterwards: **Taken after all** in the missed message, the **Manage** tab, or `mark_taken` with `scheduled` and `taken_at`.
 
 **Can I use it only for weight, without medication?**
 Yes. The medication tab then just shows a hint; reminders and statistics work for the measurements alone.

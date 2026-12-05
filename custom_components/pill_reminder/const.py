@@ -50,6 +50,8 @@ ALL_WEEKDAYS: Final = [0, 1, 2, 3, 4, 5, 6]
 # Notification actions (Companion App)
 ACTION_TAKEN: Final = "PR_TAKEN"
 ACTION_SNOOZE: Final = "PR_SNOOZE"
+# "Taken after all" in the missed-dose notification
+ACTION_TAKEN_LATE: Final = "PR_TAKEN_LATE"
 ACTION_SEPARATOR: Final = "::"
 MOBILE_APP_ACTION_EVENT: Final = "mobile_app_notification_action"
 NOTIFICATION_CHANNEL: Final = "Pill Reminder"
