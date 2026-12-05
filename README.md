@@ -9,6 +9,7 @@
 [![Stars](https://img.shields.io/github/stars/grexha/pill-reminder?style=flat)](https://github.com/grexha/pill-reminder/stargazers)
 [![License](https://img.shields.io/github/license/grexha/pill-reminder.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-online-teal.svg)](https://grexha.github.io/pill-reminder/)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-grexha-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/grexha)
 [![Validate](https://github.com/grexha/pill-reminder/actions/workflows/validate.yaml/badge.svg)](https://github.com/grexha/pill-reminder/actions/workflows/validate.yaml)
 
 Home Assistant integration that reminds people to take their medication and to enter their **weight**, **waist circumference** and **blood pressure**. It logs every intake (or missed intake), keeps the measurements and shows adherence, **BMI**, **waist-to-height ratio**, **blood pressure class** and the **trend** – one app, one dashboard.
