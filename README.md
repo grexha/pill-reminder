@@ -17,6 +17,10 @@ Home Assistant integration that reminds people to take their medication and to e
 
 📖 **[Documentation](https://grexha.github.io/pill-reminder/)** · **[User guide](https://grexha.github.io/pill-reminder/user-guide/)** – setup, every setting, the life of a dose, body measurements, dashboard, entities, actions, automation examples, troubleshooting.
 
+☕ If Health Tracker is useful to you, you can support its development:
+
+<a href="https://buymeacoffee.com/grexha"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+
 ## Features
 
 ### Medication
