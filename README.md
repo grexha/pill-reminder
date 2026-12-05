@@ -19,7 +19,7 @@ Home Assistant integration that reminds people to take their medication and to e
 
 ☕ If Health Tracker is useful to you, you can support its development:
 
-<a href="https://buymeacoffee.com/grexha"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+<a href="https://buymeacoffee.com/grexha"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="32"></a>
 
 ## Features
 

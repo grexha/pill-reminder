@@ -89,3 +89,9 @@ Details for every step and setting are in the [user guide](user-guide.md).
 - [Questions and bug reports](https://github.com/grexha/pill-reminder/issues) on GitHub
 - [Changelog](changelog.md) – what changed in each release
 - [Troubleshooting](user-guide.md#15-troubleshooting) in the user guide
+
+## Support
+
+☕ If Health Tracker is useful to you, you can support its development:
+
+<a href="https://buymeacoffee.com/grexha"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="32"></a>
