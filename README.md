@@ -1,6 +1,6 @@
 <img src="custom_components/pill_reminder/brand/icon.png" alt="Health Tracker" width="96" align="right">
 
-# Health Tracker
+# Health Tracker & RUS
 
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz/)
 [![Release](https://img.shields.io/github/v/release/grexha/pill-reminder)](https://github.com/grexha/pill-reminder/releases/latest)
@@ -11,6 +11,8 @@
 [![Docs](https://img.shields.io/badge/docs-online-teal.svg)](https://grexha.github.io/pill-reminder/)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-grexha-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/grexha)
 [![Validate](https://github.com/grexha/pill-reminder/actions/workflows/validate.yaml/badge.svg)](https://github.com/grexha/pill-reminder/actions/workflows/validate.yaml)
+
+This is a fork of https://github.com/grexha/pill-reminder project in which only the translation of the interface into Russian has been added
 
 Home Assistant integration that reminds people to take their medication and to enter their **weight**, **waist circumference** and **blood pressure**. It logs every intake (or missed intake), keeps the measurements and shows adherence, **BMI**, **waist-to-height ratio**, **blood pressure class** and the **trend** – one app, one dashboard.
 

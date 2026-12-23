@@ -29,7 +29,7 @@ from .const import (
 from .metrics import METRICS
 from .models import parse_time
 
-# First two letters of German and English weekday names -> weekday number
+# First two letters of German, English and Russian weekday names -> weekday number
 _WEEKDAY_PREFIXES = {
     "mo": 0,
     "di": 1,
@@ -42,13 +42,32 @@ _WEEKDAY_PREFIXES = {
     "sa": 5,
     "so": 6,
     "su": 6,
+    # Russian abbreviations: Пн Вт Ср Чт Пт Сб Вс
+    "пн": 0,
+    "вт": 1,
+    "ср": 2,
+    "чт": 3,
+    "пт": 4,
+    "сб": 5,
+    "вс": 6,
 }
-_ALL_DAYS_WORDS = {"täglich", "taeglich", "daily", "alle", "all", "every day", "jeden tag"}
+_ALL_DAYS_WORDS = {
+    "täglich",
+    "taeglich",
+    "daily",
+    "alle",
+    "all",
+    "every day",
+    "jeden tag",
+    "ежедневно",
+    "каждый день",
+}
 _WEEKDAY_NAMES = {
     "de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+    "ru": ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
     "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 }
-_ALL_DAYS_NAME = {"de": "täglich", "en": "daily"}
+_ALL_DAYS_NAME = {"de": "täglich", "ru": "ежедневно", "en": "daily"}
 
 
 class MedicationInvalid(ValueError):
@@ -60,8 +79,24 @@ class MedicationInvalid(ValueError):
         self.key = key
 
 
+# Full Russian weekday names. "суббота" truncates to "су", which is Sunday in
+# the prefix map, so full names must be matched before the two-letter prefix.
+_WEEKDAY_FULL = {
+    "понедельник": 0,
+    "вторник": 1,
+    "среда": 2,
+    "четверг": 3,
+    "пятница": 4,
+    "суббота": 5,
+    "воскресенье": 6,
+}
+
+
 def _weekday(token: str) -> int:
-    day = _WEEKDAY_PREFIXES.get(token.strip().lower()[:2])
+    token = token.strip().lower()
+    day = _WEEKDAY_FULL.get(token)
+    if day is None:
+        day = _WEEKDAY_PREFIXES.get(token[:2])
     if day is None:
         raise MedicationInvalid("invalid_weekdays")
     return day
@@ -111,7 +146,7 @@ def format_dose_time(when: datetime, language: str) -> str:
     lang = language if language in _WEEKDAY_NAMES else "en"
     local = dt_util.as_local(when)
     day = _WEEKDAY_NAMES[lang][local.weekday()]
-    date = local.strftime("%d.%m." if lang == "de" else "%m/%d")
+    date = local.strftime("%d.%m." if lang in ("de", "ru") else "%m/%d")
     return f"{day} {date} {local.strftime('%H:%M')}"
 
 

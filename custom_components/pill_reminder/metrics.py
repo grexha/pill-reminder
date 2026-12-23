@@ -149,6 +149,7 @@ FIELD_METRIC: dict[str, str] = {f.key: m.key for m in METRICS.values() for f in 
 # Names used for subentry titles (entity names come from strings.json)
 TITLES: dict[str, dict[str, str]] = {
     "de": {"weight": "Gewicht", "waist": "Bauchumfang", "blood_pressure": "Blutdruck"},
+    "ru": {"weight": "Вес", "waist": "Обхват талии", "blood_pressure": "Давление"},
     "en": {"weight": "Weight", "waist": "Waist circumference", "blood_pressure": "Blood pressure"},
 }
 
@@ -166,6 +167,13 @@ FIELD_TITLES: dict[str, dict[str, str]] = {
         "systolic": "Oberer Wert (systolisch)",
         "diastolic": "Unterer Wert (diastolisch)",
         "pulse": "Puls",
+    },
+    "ru": {
+        "weight": "Вес",
+        "waist": "Обхват талии",
+        "systolic": "Систолическое (верхнее)",
+        "diastolic": "Диастолическое (нижнее)",
+        "pulse": "Пульс",
     },
     "en": {
         "weight": "Weight",

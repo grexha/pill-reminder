@@ -54,6 +54,26 @@ TEXTS: dict[str, dict[str, str]] = {
         ),
         "limit_day": "{person} hat {medication} heute {count}× genommen (Grenze: {limit}×).",
     },
+    "ru": {
+        "title": "💊 Время принять {medication}",
+        "message": "{person}, примите {medication}{dosage} (по плану {time}).",
+        "repeat": " Напоминание {count}.",
+        "taken": "Принято",
+        "snooze": "Позже ({minutes} мин)",
+        "escalation_title": "⚠️ {person}: {medication} не подтверждено",
+        "escalation_message": (
+            "{person}: приём {medication} (по плану {time}) не подтверждён "
+            "после {count} напоминаний."
+        ),
+        "missed_title": "❌ Пропущена доза {medication}",
+        "missed_message": "{person}: пропущен приём {medication} (по плану {time}).",
+        "taken_late": "Всё-таки принято",
+        "limit_title": "⚠️ {medication}: достигнут лимит",
+        "limit_month": (
+            "У {person} в этом месяце {days} дней приёма {medication} (лимит: {limit} дней)."
+        ),
+        "limit_day": "У {person} сегодня {count}× приём {medication} (лимит: {limit}×).",
+    },
     "en": {
         "title": "💊 Time for {medication}",
         "message": "{person}, please take {medication}{dosage} (scheduled {time}).",
@@ -274,6 +294,15 @@ MEASUREMENT_TEXTS: dict[str, dict[str, str]] = {
         "last": " Letzter Wert: {value} {unit} ({date}).",
         "repeat": " (Erinnerung)",
     },
+    "ru": {
+        "title_weight": "⚖️ Время встать на весы",
+        "title_waist": "📏 Время измерить обхват талии",
+        "title_blood_pressure": "🩺 Время измерить давление",
+        "title": "📋 Время измерить показатели",
+        "message": "{person}, внесите сегодняшнее значение.",
+        "last": " Последнее значение: {value} {unit} ({date}).",
+        "repeat": " (напоминание)",
+    },
     "en": {
         "title_weight": "⚖️ Time to step on the scale",
         "title_waist": "📏 Time to measure your waist",
@@ -285,7 +314,7 @@ MEASUREMENT_TEXTS: dict[str, dict[str, str]] = {
     },
 }
 
-DATE_FORMATS = {"de": "%d.%m.", "en": "%b %d"}
+DATE_FORMATS = {"de": "%d.%m.", "ru": "%d.%m.", "en": "%b %d"}
 
 
 class MeasurementNotifier(Notifier):
@@ -318,7 +347,7 @@ class MeasurementNotifier(Notifier):
         message = texts["message"].format(person=self.person)
         if last is not None and last_measured is not None:
             message += texts["last"].format(
-                value=last.replace(".", ",") if lang == "de" else last,
+                value=last.replace(".", ",") if lang in ("de", "ru") else last,
                 unit=metric.main.unit,
                 date=dt_util.as_local(last_measured).strftime(DATE_FORMATS[lang]),
             )

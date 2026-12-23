@@ -47,6 +47,21 @@ MESSAGES = {
             "{medication}: Grenze erreicht ({days} Einnahmetage diesen Monat, {today}× heute)"
         ),
     },
+    "ru": {
+        EVENT_DOSE_DUE: "Пора принять {medication} ({time})",
+        EVENT_DOSE_TAKEN: "принято: {medication} ({time}) [{source}]",
+        EVENT_DOSE_MISSED: "{medication} ({time}) НЕ принято",
+        EVENT_DOSE_SKIPPED: "пропущено: {medication} ({time})",
+        EVENT_DOSE_SNOOZED: "отложено напоминание для {medication} ({time})",
+        EVENT_REMINDER_SENT: "отправлено напоминание {count} для {medication} ({time})",
+        EVENT_ESCALATED: (
+            "эскалация: {medication} ({time}) без подтверждения после {count} напоминаний"
+        ),
+        EVENT_INTAKE_TAKEN: "принято при необходимости: {medication} ({taken}) [{source}]",
+        EVENT_INTAKE_LIMIT: (
+            "{medication}: достигнут лимит ({days} дней приёма в этом месяце, {today}× сегодня)"
+        ),
+    },
     "en": {
         EVENT_DOSE_DUE: "{medication} ({time}) is due",
         EVENT_DOSE_TAKEN: "took {medication} ({time}) [{source}]",
@@ -63,7 +78,7 @@ MESSAGES = {
 }
 
 # Time of an on-demand intake (it may be logged afterwards, so with the date)
-TAKEN_FORMATS = {"de": "%d.%m. %H:%M", "en": "%b %d, %H:%M"}
+TAKEN_FORMATS = {"de": "%d.%m. %H:%M", "ru": "%d.%m. %H:%M", "en": "%b %d, %H:%M"}
 
 
 @callback
